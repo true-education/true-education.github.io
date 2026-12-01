@@ -61,5 +61,12 @@
         "refundAmount": 2148.13,
         "date": "20270317",
         "fixed": false
+    },
+    "475250": {
+        "code": "475250",
+        "nameKr": "하나33호스팩",
+        "refundAmount": 2140.59,
+        "date": "20270309",
+        "fixed": false
     }
 }
