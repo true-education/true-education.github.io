@@ -65,6 +65,7 @@ MERGE_CANCEL_KEYWORDS = [
     "합병취소", "합병 취소",
     "기업인수목적회사관련합병취소",
     "합병계약해제", "합병 계약 해제",
+    "합병결정 철회", "합병결정철회", "합병 철회", "회사합병결정 철회",
 ]
 
 # 주요주주 변동 공시
@@ -774,6 +775,13 @@ def main():
             if c:
                 rates.append(c)
 
+        # 합병 취소/철회 → NORMAL 복귀 (먼저 체크: "주권매매거래정지해제"처럼
+        # 승인 키워드와 겹치는 문구가 철회 공시 제목에도 같이 나오는 경우가 있다)
+        elif any(kw in report_nm for kw in MERGE_CANCEL_KEYWORDS):
+            c = process_merge_status(corp_code, corp_name, "NORMAL", issues)
+            if c:
+                merges.append(c)
+
         # 합병 결의 (정정 신고서는 이미 진행 중인 건의 일정 변경으로 취급)
         elif any(kw in report_nm for kw in MERGE_REVIEW_KEYWORDS):
             c = process_merge_status(corp_code, corp_name, "MERGE_REVIEW", issues,
@@ -784,12 +792,6 @@ def main():
         # 합병 승인
         elif any(kw in report_nm for kw in MERGE_APPROVED_KEYWORDS):
             c = process_merge_status(corp_code, corp_name, "MERGE_APPROVED", issues)
-            if c:
-                merges.append(c)
-
-        # 합병 취소 → NORMAL 복귀
-        elif any(kw in report_nm for kw in MERGE_CANCEL_KEYWORDS):
-            c = process_merge_status(corp_code, corp_name, "NORMAL", issues)
             if c:
                 merges.append(c)
 
