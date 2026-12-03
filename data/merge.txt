@@ -37,5 +37,18 @@
     "tradingHaltEndDate": "20270105",
     "newShareListingDate": "20270106",
     "disclosureUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000442"
+  },
+  {
+    "nameKr": "유진스팩10호",
+    "code": "468760",
+    "target": "(주)에프엠더블유",
+    "dissentNoticeStartDate": "",
+    "dissentNoticeEndDate": "",
+    "appraisalRightStartDate": "",
+    "appraisalRightEndDate": "",
+    "tradingHaltStartDate": "",
+    "tradingHaltEndDate": "",
+    "newShareListingDate": "",
+    "disclosureUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000448"
   }
 ]
