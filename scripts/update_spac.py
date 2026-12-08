@@ -138,16 +138,21 @@ def save_v1(rows):
 # ── 년차 계산 ─────────────────────────────────────────────────────────────────
 def get_year_index(listing_date_str, change_date_str):
     """
-    예치이율 변경 공시의 대상 년차 반환 (1, 2, 3)
+    예치이율 변경 공시의 대상 년차와, 그 공시가 "다음 년차를 미리 공시하는"
+    forward 공시인지 여부를 (year_idx, is_forward) 로 반환한다.
 
-    예치이율 변경 공시는 현재 진행 중인 년차가 끝나기 전에
-    다음 년차에 적용될 금리를 미리 공시하는 방식으로 이루어진다.
-    따라서 변경일 기준 현재 년차 + 1을 반환한다.
+    예치이율 변경 공시는 보통 현재 진행 중인 년차가 끝나기 전에 다음
+    년차에 적용될 금리를 미리 공시하는 방식으로 이루어진다. 이 경우
+    "변경 전" 금리는 현재 진행 중인 년차(= year_idx - 1)의 실제 계약금리를
+    가리키므로, 그 년차 값이 아직 상장 시점 추정치로 남아있다면 보정에
+    쓸 수 있다 (is_forward=True).
 
     예) 상장일 2024-05-07, 변경일 2026-04-29 → 경과 23개월(2년차 중)
-        → 다음 3년차 금리를 변경하는 공시 → return 3
+        → 다음 3년차 금리를 변경하는 공시 → return (3, True)
 
-    단, 이미 3년차인 경우(경과 24개월 이상)는 3년차를 반환한다.
+    반면 이미 3년차에 들어선 뒤(경과 24개월 이상) 발생하는 공시는 다음
+    년차가 없는 마지막 년차 내에서의 재예치이므로, "변경 전" 금리는
+    rate3 자신의 이전 값일 뿐 rate2와는 무관하다 (is_forward=False).
 
     경과 개월수는 일자까지 본다. 상장 2025-08-14 / 변경 2026-08-11 이면
     아직 1년이 안 찼으므로 12개월이 아니라 11개월로 센다.
@@ -159,13 +164,13 @@ def get_year_index(listing_date_str, change_date_str):
         months -= 1
     if months < 12:
         # 1년차 중 공시 → 2년차 금리 변경
-        return 2
+        return 2, True
     elif months < 24:
         # 2년차 중 공시 → 3년차 금리 변경
-        return 3
+        return 3, True
     else:
-        # 3년차 중 공시 → 3년차 금리 변경 (마지막)
-        return 3
+        # 3년차 중 공시 → 3년차 재예치 금리 변경 (다음 년차 없음)
+        return 3, False
 
 
 # ── 금리 변경 처리 ─────────────────────────────────────────────────────────────
@@ -205,7 +210,7 @@ def process_interest_change(rcept_no, corp_name, rcept_dt, issues):
     change = None
     for row in rows:
         if corp_name in row["name"] or row["name"] in corp_name:
-            year_idx = get_year_index(row["listing_date"], change_date)
+            year_idx, is_forward = get_year_index(row["listing_date"], change_date)
             rate_key = f"rate{year_idx}"
             old_rate = row[rate_key]
             row[rate_key] = f"{new_rate:.4f}"
@@ -216,9 +221,10 @@ def process_interest_change(rcept_no, corp_name, rcept_dt, issues):
             }
 
             # 직전 년차 값을 "변경 전" 금리로 보정 (상장 시점 KSFC 추정치가
-            # 남아있던 경우 실제 계약 금리로 교체). 이미 실제 값으로 맞게
-            # 기록돼 있으면(= 일치) 아무 일도 하지 않는다.
-            if prev_rate is not None and year_idx > 1:
+            # 남아있던 경우 실제 계약 금리로 교체). forward 공시가 아니면
+            # (이미 3년차에 들어선 뒤의 재예치) "변경 전"은 rate3 자신의
+            # 이전 값일 뿐 직전 년차와는 무관하므로 건드리지 않는다.
+            if prev_rate is not None and is_forward and year_idx > 1:
                 prev_key = f"rate{year_idx - 1}"
                 prev_old = row[prev_key]
                 prev_new = f"{prev_rate:.4f}"
