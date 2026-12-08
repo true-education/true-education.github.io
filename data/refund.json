@@ -75,5 +75,12 @@
         "refundAmount": 2146.09,
         "date": "20270324",
         "fixed": false
+    },
+    "474490": {
+        "code": "474490",
+        "nameKr": "유안타제16호스팩",
+        "refundAmount": 2145.59,
+        "date": "20270324",
+        "fixed": false
     }
 }
