@@ -186,6 +186,12 @@ def process_interest_change(rcept_no, corp_name, rcept_dt, issues):
 
     new_rate = float(match.group(1)) / 100
 
+    # 변경 전 금리 파싱. 직전 년차 값이 실제로는 아직 상장 시점 KSFC 추정치로
+    # 남아있는 경우가 있어(예치·신탁계약 변경 공시가 이번이 처음인 종목), 이
+    # 공시에 적힌 실제 계약 금리로 보정하는 데 쓴다.
+    prev_match = re.search(r'변경\s*전[^\d]*?([\d.]+)\s*%', text)
+    prev_rate = float(prev_match.group(1)) / 100 if prev_match else None
+
     # 변경 일자 파싱 (공시 내 명시된 날짜 우선, 없으면 rcept_dt 사용)
     date_match = re.search(r'변경\s*일\s*자[^\d]*(\d{4}[-\.\s]\d{2}[-\.\s]\d{2})', text)
     if date_match:
@@ -208,6 +214,20 @@ def process_interest_change(rcept_no, corp_name, rcept_dt, issues):
                 "name": row["name"], "code": row["code"],
                 "year": year_idx, "old": old_rate, "new": row[rate_key],
             }
+
+            # 직전 년차 값을 "변경 전" 금리로 보정 (상장 시점 KSFC 추정치가
+            # 남아있던 경우 실제 계약 금리로 교체). 이미 실제 값으로 맞게
+            # 기록돼 있으면(= 일치) 아무 일도 하지 않는다.
+            if prev_rate is not None and year_idx > 1:
+                prev_key = f"rate{year_idx - 1}"
+                prev_old = row[prev_key]
+                prev_new = f"{prev_rate:.4f}"
+                if prev_old != prev_new:
+                    row[prev_key] = prev_new
+                    log(f"  ✓ {row['name']} ({row['code']}) {year_idx - 1}년차(추정치 보정): {prev_old} → {prev_new}")
+                    change["prev_year"] = year_idx - 1
+                    change["prev_old"] = prev_old
+                    change["prev_new"] = prev_new
             break
 
     if change:
@@ -691,6 +711,8 @@ def build_report(today, seen_count, new_count, rates, merges, founders, issues, 
         L += ["", "💰 예치이율 변경"]
         for c in rates:
             L.append(f"· {c['name']} ({c['code']}) {c['year']}년차: {c['old']} → {c['new']}")
+            if "prev_year" in c:
+                L.append(f"   {c['prev_year']}년차(추정치 보정): {c['prev_old']} → {c['prev_new']}")
 
     if merges:
         L += ["", "🤝 합병 상태 변경"]
