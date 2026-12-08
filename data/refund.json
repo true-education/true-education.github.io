@@ -68,5 +68,12 @@
         "refundAmount": 2140.59,
         "date": "20270309",
         "fixed": false
+    },
+    "473000": {
+        "code": "473000",
+        "nameKr": "에스케이증권제12호스팩",
+        "refundAmount": 2148.29,
+        "date": "20270324",
+        "fixed": false
     }
 }
