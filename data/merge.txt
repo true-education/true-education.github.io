@@ -8,9 +8,9 @@
     "appraisalRightStartDate": "20261120",
     "appraisalRightEndDate": "20261210",
     "tradingHaltStartDate": "20261218",
-    "tradingHaltEndDate": "20270105",
-    "newShareListingDate": "20270106",
-    "disclosureUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000203"
+    "tradingHaltEndDate": "20270106",
+    "newShareListingDate": "20270107",
+    "disclosureUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000199"
   },
   {
     "nameKr": "한화플러스제5호스팩",
