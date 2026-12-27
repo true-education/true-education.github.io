@@ -1,25 +1,4 @@
 {
-    "465320": {
-        "code": "465320",
-        "nameKr": "교보15호스팩",
-        "refundAmount": 2171.8,
-        "date": "20261221",
-        "fixed": true
-    },
-    "472220": {
-        "code": "472220",
-        "nameKr": "신영스팩10호",
-        "refundAmount": 2148.2,
-        "date": "20261222",
-        "fixed": true
-    },
-    "471050": {
-        "code": "471050",
-        "nameKr": "대신밸런스제17호스팩",
-        "refundAmount": 2149,
-        "date": "20261223",
-        "fixed": true
-    },
     "473050": {
         "code": "473050",
         "nameKr": "유안타제15호스팩",
