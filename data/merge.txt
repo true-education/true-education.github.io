@@ -41,7 +41,7 @@
   {
     "nameKr": "키움제11호스팩",
     "code": "489480",
-    "target": "엑티브온(ActivON Co., Ltd.)",
+    "target": "엑티브온 (ActivON Co., Ltd.)",
     "dissentNoticeStartDate": "20270111",
     "dissentNoticeEndDate": "20270125",
     "appraisalRightStartDate": "20270126",
