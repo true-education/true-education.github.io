@@ -37,5 +37,18 @@
     "tradingHaltEndDate": "20270105",
     "newShareListingDate": "20270106",
     "disclosureUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000442"
+  },
+  {
+    "nameKr": "키움제11호스팩",
+    "code": "489480",
+    "target": "엑티브온(ActivON Co., Ltd.)",
+    "dissentNoticeStartDate": "20270111",
+    "dissentNoticeEndDate": "20270125",
+    "appraisalRightStartDate": "20270126",
+    "appraisalRightEndDate": "20270216",
+    "tradingHaltStartDate": "20270225",
+    "tradingHaltEndDate": "20270314",
+    "newShareListingDate": "20270315",
+    "disclosureUrl": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910000331"
   }
 ]
